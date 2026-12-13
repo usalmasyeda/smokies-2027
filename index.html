@@ -19,6 +19,32 @@ h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
 .lead{color:var(--soft);max-width:62ch;margin:0 0 28px}
 html{scroll-padding-top:72px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* phone layout */
+.agenda{display:none;list-style:none;margin:14px 0 0;padding:0;max-width:980px}
+.agenda li{display:grid;grid-template-columns:14px 96px minmax(0,1fr);gap:10px;align-items:start;padding:10px 4px;border-bottom:1px solid light-dark(#dbe5ea,#26394a);font-size:15px}
+.agenda i{width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--soft)}
+.agenda b{font-weight:700}
+.agenda .ram i{background:#c9b88a}.agenda .eid i{background:#f2b632}.agenda .chi i{background:#6f9cc0}
+.agenda .drv i{background:var(--pink)}.agenda .cab i{background:var(--ridge);outline:2px solid light-dark(#fff,#8aa)}.agenda .hom i{background:#6fae6a}
+.swipe{display:none;font-size:13px;color:var(--soft);margin:6px 0 0}
+@media(max-width:600px){
+  nav b{display:none}
+  nav{gap:16px;padding:10px 16px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  nav a{font-size:15px}
+  .cal .l{display:none}
+  .cal .c{min-height:40px}
+  .agenda{display:block}
+  .mapscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:16px}
+  .mapscroll .tmap{width:640px;max-width:none}
+  .swipe{display:block}
+  .qbox{display:none!important}
+  .tour{grid-template-columns:minmax(0,1fr)!important}.tour>svg{width:48px;height:48px}
+  .npsapp{grid-template-columns:minmax(0,1fr)!important}
+  .duo{grid-template-columns:1fr!important}
+  .duo img{aspect-ratio:16/9!important}
+  .ql a{display:inline-block;padding:6px 0}
+}
 </style>
 </head>
 <body>
@@ -83,6 +109,7 @@ nav a:hover,nav a:focus-visible{color:#fff;text-decoration:underline}
   <h2>March 2027 at a glance</h2>
   <p class="lead">Eid al-Fitr is expected on Wednesday, March 10, depending on the moon sighting. If it moves a day, the plan still fits: the trip leaves after Fajr on Friday the 12th.</p>
   <div class="cal" id="calGrid" aria-label="March 2027 calendar with Eid and the trip plan"></div>
+  <ol class="agenda" id="agenda" aria-label="The plan, day by day"></ol>
 </div></section>
 
 <style>
@@ -195,7 +222,7 @@ nav a:hover,nav a:focus-visible{color:#fff;text-decoration:underline}
   <h2>Hiking trails and maps</h2>
   <p class="lead">Seven trails that are open in mid-March and close to the plan, from a flat 30-minute walk to a steep half-day climb. Trails can be muddy or icy up high in March, so wear real shoes and check conditions that morning.</p>
   <div class="mapwrap">
-    <svg class="tmap" viewBox="0 0 820 500" role="img" aria-label="Simple map of the park's Tennessee side and the road over to North Carolina, with the seven trailheads numbered">
+    <div><div class="mapscroll"><svg class="tmap" viewBox="0 0 820 500" role="img" aria-label="Simple map of the park's Tennessee side and the road over to North Carolina, with the seven trailheads numbered">
 <path class="pk" d="M20 210 C120 170 260 175 330 190 C420 205 470 190 520 205 C600 225 700 180 800 230 L800 490 L20 490 Z"/>
 <text class="pkl" x="40" y="476">GREAT SMOKY MOUNTAINS NATIONAL PARK</text>
 <path class="rd" d="M505 205 C470 210 420 222 380 226 C330 232 290 232 250 238"/>
@@ -212,7 +239,7 @@ nav a:hover,nav a:focus-visible{color:#fff;text-decoration:underline}
 <text class="lb" x="402" y="200">Sugarlands</text>
 <g class="lg"><circle cx="40" cy="30" r="9"/><text x="56" y="35">Trailhead (numbers match the cards)</text></g>
 <text class="nt" x="40" y="62">Not to scale. Use the official map for hiking.</text>
-</svg>
+</svg></div><p class="swipe">Swipe sideways to see the whole map.</p></div>
     <div class="dl">
       <h3>Get the real trail maps</h3>
       <ul>
@@ -367,6 +394,10 @@ const wk=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 let cg=wk.map(w=>`<div class="h">${w}</div>`).join('')+'<div class="c x"></div>';
 for(let n=1;n<=31;n++){const p=plan[n];cg+=`<div class="c ${p?p[0]:''}"><span class="n">${n}</span>${p?`<span class="l">${p[1]}</span>`:''}</div>`}
 document.getElementById('calGrid').innerHTML=cg;
+{const wd=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];const ks=Object.keys(plan).map(Number).sort((a,b)=>a-b);let out=[],i=0;
+while(i<ks.length){let a=ks[i],j=i;while(j+1<ks.length&&ks[j+1]===ks[j]+1&&plan[ks[j+1]][1]===plan[a][1]&&plan[ks[j+1]][0]===plan[a][0])j++;const b=ks[j];
+const d=n=>wd[(n)%7]+" "+n;out.push(`<li class="${plan[a][0]}"><i></i><b>${a===b?d(a):d(a)+"–"+b}</b><span>${plan[a][1]}</span></li>`);i=j+1}
+document.getElementById('agenda').innerHTML=out.join('')}
 const svg=k=>`<svg viewBox="0 0 320 180" role="img" aria-hidden="true">${S[k]}</svg>`;
 const lab={road:"Illustration: on the road",fall:"Illustration: waterfall",cove:"Illustration: Cades Cove",town:"Illustration: Pigeon Forge at night",fire:"Illustration: bonfire night",tub:"Illustration: cabin hot tub",dawn:"Illustration: mountain sunrise",city:"Illustration: Chicago",home:"Illustration: home in Windsor"};
 document.getElementById('dayList').innerHTML=days.map(x=>`<article class="day"><div class="${x.img2?'duo':''}"><figure>${x.img?`<img src="${x.img[0]}" alt="${x.img[1]}" loading="lazy" style="object-position:${x.img[3]||'center'}"><figcaption>${x.img[2]}</figcaption>`:`${svg(x.s)}<figcaption>${lab[x.s]}</figcaption>`}</figure>${x.img2?`<figure><img src="${x.img2[0]}" alt="${x.img2[1]}" loading="lazy"><figcaption>${x.img2[2]}</figcaption></figure>`:''}</div><div class="b"><div class="d">${x.d}</div><h3>${x.t}</h3><ul>${x.i.map(y=>`<li>${y}</li>`).join('')}</ul></div></article>`).join('');
